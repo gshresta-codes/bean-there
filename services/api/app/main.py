@@ -1,4 +1,4 @@
-"""Coffee Crawl Planner API: café search, filters and nearby activities."""
+"""Bean There API: café search, filters and nearby activities."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI):
     await pool.close()
 
 
-app = FastAPI(title="Coffee Crawl Planner API", version="0.1.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="Bean There API", version="0.1.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 router = APIRouter(prefix="/api")
 
 

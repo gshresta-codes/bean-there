@@ -1,4 +1,4 @@
-# ☕ Coffee Crawl Planner
+# ☕ Bean There
 
 Find a café in Toronto that fits your vibe, budget and coffee style, then see fun things to do nearby based on your hobbies. Milestone 1 of a multi-service, containerized app.
 

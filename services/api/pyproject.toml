@@ -1,7 +1,7 @@
 [project]
-name = "coffee-crawl-api"
+name = "bean-there-api"
 version = "0.1.0"
-description = "Coffee Crawl Planner HTTP API"
+description = "Bean There HTTP API"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168",

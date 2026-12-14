@@ -65,7 +65,7 @@ export default function App() {
     <div className="app">
       <header className="sidebar">
         <h1>
-          <span aria-hidden>☕</span> Coffee Crawl
+          <span aria-hidden>☕</span> Bean There
         </h1>
         <p className="tagline">Find a café that fits your vibe, then something fun to do around the corner.</p>
         <Filters

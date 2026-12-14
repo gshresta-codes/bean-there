@@ -1,4 +1,4 @@
-name: coffee-crawl
+name: bean-there
 
 x-db-url: &db-url postgresql://${POSTGRES_USER:-coffee}:${POSTGRES_PASSWORD:-coffee}@db:5432/${POSTGRES_DB:-coffee}
 
