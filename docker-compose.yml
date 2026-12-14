@@ -1,0 +1,56 @@
+name: coffee-crawl
+
+x-db-url: &db-url postgresql://${POSTGRES_USER:-coffee}:${POSTGRES_PASSWORD:-coffee}@db:5432/${POSTGRES_DB:-coffee}
+
+services:
+  db:
+    image: postgis/postgis:17-3.5-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-coffee}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-coffee}
+      POSTGRES_DB: ${POSTGRES_DB:-coffee}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # One-shot job: loads data/toronto.jsonl.gz into PostGIS, then exits.
+  # Skips the work if that exact snapshot is already loaded.
+  ingest:
+    build: ./services/ingest
+    environment:
+      DATABASE_URL: *db-url
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: ./services/api
+    environment:
+      DATABASE_URL: *db-url
+    depends_on:
+      ingest:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  web:
+    build: ./services/web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
