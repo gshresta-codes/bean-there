@@ -98,7 +98,7 @@ For each slice, in order:
 | Milestone | Status | Spec |
 |---|---|---|
 | M1 Filterable café map | approved | none (built before this file existed) |
-| M2 Crawls, invites and live voting | not started | |
+| M2 Crawls, invites and live voting | building | [specs/m2-live-voting/spec.md](specs/m2-live-voting/spec.md) |
 | M3 Cohere Embed and Rerank | not started | |
 | M4 Planner agent and walking routes | not started | |
 | M5 Observability, CI and deploy | not started | |

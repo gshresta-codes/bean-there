@@ -5,7 +5,7 @@ There is one spec per milestone. A spec is merged before any of its slices are b
 | Milestone | Spec | Status | Spec PR | Slices merged |
 |---|---|---|---|---|
 | M1 Filterable café map | none (built before specs existed) | approved | none | n/a |
-| M2 Crawls, invites and live voting | not written yet | not started | | |
+| M2 Crawls, invites and live voting | [m2-live-voting/spec.md](m2-live-voting/spec.md) | building | #2 | 0/7 |
 | M3 Cohere Embed and Rerank | not written yet | not started | | |
 | M4 Planner agent and walking routes | not written yet | not started | | |
 | M5 Observability, CI and deploy | not written yet | not started | | |
