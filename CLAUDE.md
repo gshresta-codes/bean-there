@@ -25,20 +25,19 @@ Every change reaches `main` through a pull request that **the repo owner (gshres
 - `.claude/settings.json` denies the merge and push-to-main commands, so they are blocked even by mistake. Never edit or work around those rules.
 
 ### Specs live in `specs/`, and they are written for people
-CLAUDE.md is Claude's context. **Specs are for people:** the owner and anyone else who reads, reviews, changes, fixes or adapts the build. Every milestone has one spec in the top-level `specs/` folder, and it's the one place to understand what is being built and to track how far it has got.
-- **A spec stands on its own.** Everything someone needs to know about the build is in it, in plain language. It never sends the reader to CLAUDE.md, and never uses a label (an ID like `R7`, or a test name) in place of an explanation. Every section starts with a plain explanation, technical terms are explained the first time they appear, and the detail comes after.
-- **It follows `specs/TEMPLATE.md`**, which has the sections, the table columns and the writing rules. In short:
-  - **Build at a glance:** every slice in one table, with what it adds in plain words, what you can do or see afterwards, the milestone criteria it helps meet, and its status.
-  - **1. Problem statement:** what users can't do today, who has the problem, why it matters, and what "solved" looks like.
-  - **2. What changes in the repo:** what's new, what changes, what stays the same, and what's out of scope, each explained.
-  - **3. Context:** the files changed (each with its slice), how it works (a plain walkthrough first, then the interfaces), and the constraints and assumptions.
-  - **4. Slices:** for each slice, what it adds in plain words, why it exists and why it comes now, what you can do or see afterwards, what gets built, its files, and its criteria. Each criterion is written in plain words, with "how we check it".
-  - **5. Acceptance criteria:** the milestone criteria written out in full, and every slice criterion. Each one says what it means in plain words, how it's checked, and which slice delivers it.
-  - **6. Open questions:** each in plain words, with the recommended default, an alternative, what it affects, and whether the owner must decide.
-  - **Build tracker:** one row per slice, with its status (`not started`, `in review`, `merged`) and PR link.
-- `specs/README.md` is the index. It has one row per milestone with the spec file, the status, the spec PR and the slice progress, for example `3/7 merged`.
+CLAUDE.md is Claude's context. **Specs are for people:** the owner and anyone else who reads, reviews, changes, fixes or adapts the build. Every milestone has one spec, and it's the one place to understand what is being built and to track how far it has got.
+- **One folder per spec:** `specs/<id>/spec.md`, for example `specs/m2-live-voting/spec.md`. The `id` in the front matter must equal the folder name.
+- **Every spec copies `specs/_template/spec.md`.** It has front matter (`id`, `title`, `owner`, `status`, `tickets`), then these sections in order: Problem, Context, Approach, UI (only when there is UI), Telemetry, Acceptance criteria, Slices, Test plan, Out of scope / open questions, and the Build tracker. Follow the instruction text under each heading in the template.
+- **Acceptance criteria are written out in full.** Each has a stable ID (`AC1`, `AC2`, …), belongs to exactly one slice (`AC3 (slice 2): …`), and can be checked by running something. Mark the ones that can only be checked by hand as **(manual)**. Every promise in the milestone's brief below appears word for word as an AC of the slice that proves it, marked **(milestone promise)**.
+- **It stands on its own, in plain language.** Everything someone needs to know about the build is in it. It never sends the reader to CLAUDE.md, never uses a label in place of words, and explains each technical term the first time it appears. Each slice's "Changes" starts with a few plain sentences on what it adds, why it comes now, and what you can see afterwards.
+- **Status** lives in the front matter:
+  - `draft`: Claude writes the spec.
+  - `read`: set by the owner, by hand, once they've read and accepted it. Claude never sets `read`.
+  - `in-progress`: set by the first slice PR.
+  - `done`: set by the docs PR.
+- `specs/README.md` is the index. It has one row per milestone with the spec link, its status, the spec PR and the slice progress, for example `3/7 merged`.
 - Specs go in `specs/`, never `docs/specs/`. That holds even when spec-worker defaults to `docs/specs/`, so tell it the path.
-- A spec and its tracker change only through PRs. Each slice PR updates the slice's row in "Build at a glance" and in the Build tracker. Rows are set to `merged` in the next PR, because the merge happens after a PR is opened.
+- A spec and its Build tracker change only through PRs. Each slice PR updates its own tracker row. Rows are set to `merged` in the next PR, because the merge happens after a PR is opened.
 - If a slice has to differ from its merged spec, for example because the design doesn't work, stop. Update the spec in that slice's PR and say why in the PR description, so that the spec always matches what was built.
 
 ### Gate 0: Preflight (no code yet)
@@ -49,18 +48,18 @@ CLAUDE.md is Claude's context. **Specs are for people:** the owner and anyone el
 
 ### Gate 1: Spec PR (closes only when the owner merges it)
 - Create the branch `m<N>-spec` from `main`.
-- Use **spec-worker** to write `specs/m<N>-<short-name>.md` from the milestone section below, following `specs/TEMPLATE.md`. Give it both paths.
+- Use **spec-worker** to write `specs/m<N>-<short-name>/spec.md` from the milestone section below, copying `specs/_template/spec.md`, with `status: draft`. Give it both paths.
   - Include all of the brief's scope, fixed interfaces and acceptance criteria, written out in full and explained in plain words. The spec may add detail or extra criteria. If it drops, weakens or changes anything from the brief, that must be an open question marked for the owner's decision.
   - Split the work into numbered slices, ordered so the app still runs after each one. A slice should fit in about half a day of work.
-  - Every milestone criterion must be delivered by at least one slice, and the tests that prove it must be named.
+  - Each AC belongs to exactly one slice, and the Test plan names the tests that prove it.
   - List open questions, each with a recommended default.
-  - End it with the **Build tracker** table, with every slice set to `not started`.
+  - Fill in the Build tracker, with every slice set to `not started`.
 - In the same branch:
   - set this milestone's status to `building` in the CLAUDE.md status table, and link its spec there;
   - add or update the milestone's row in `specs/README.md`.
 - Show the user the slice list and the open questions in chat. Change the spec if they ask.
-- Commit, push and open the PR **"M<N> spec: <name>"**. Its body lists the slices and the open questions. Then **stop**.
-- **Write no application code and create no slice branch until this PR is `MERGED`.** If the owner asks for changes, make them on `m<N>-spec` and push again.
+- Commit, push and open the PR **"M<N> spec: <name>"**. Its body lists **every AC written out in full, grouped by slice**, then the open questions that need the owner's decision. Never summarise ACs as "copied from CLAUDE.md". Then **stop**.
+- **Write no application code and create no slice branch until this PR is `MERGED` and the spec on `main` has `status: read`.** The owner sets `read` by hand before merging. If it's merged but still `draft`, ask the owner. If the owner asks for changes, make them on `m<N>-spec` and push again.
 
 ### Gate 2: Slice PRs (one at a time, each merged by the owner)
 For each slice, in order:
@@ -68,7 +67,7 @@ For each slice, in order:
 2. Create the branch `m<N>-s<k>-<short-name>` from `main`. Never branch from an unmerged slice.
 3. Use **slice-worker** to build that one slice, with its tests.
 4. Use **verify-worker** to check it against the slice's acceptance criteria. If the verdict is FAIL, give its issues to slice-worker and verify again. After 2 failed attempts at the same slice, stop and ask the user. A slice is pushed only after a PASS.
-5. Docs for the slice go in the same PR: mark the slice ✅ in the spec, set its Build tracker row to `in review` with the PR link, set the previous slice's row to `merged`, update the progress in `specs/README.md`, update `.env.example` for any new variable, add a line to `docs/decisions.md` for any real choice, and add to the README anything the slice changes about running the app.
+5. Docs for the slice go in the same PR: in the first slice PR set the spec's `status` to `in-progress`, set its Build tracker row to `in review` with the PR link, set the previous slice's row to `merged`, update the progress in `specs/README.md`, update `.env.example` for any new variable, add a line to `docs/decisions.md` for any real choice, and add to the README anything the slice changes about running the app.
 6. Commit as `M<N> slice <k>: <title>`, push, and open the PR **"M<N> slice <k>: <title>"**. Its body has the slice's acceptance criteria table (PASS, FAIL or UNVERIFIED, with the command and result for each), the tests added, and anything noticed but left alone.
 7. **Stop and wait for the owner to merge it.** If they ask for changes, fix them on the same branch, verify again, and push. The next slice starts only after this PR is `MERGED`.
 
@@ -85,7 +84,7 @@ For each slice, in order:
 - Create the branch `m<N>-docs` from `main`, with:
   - `README.md`: what the milestone added, how to run it, new services, ports and env vars;
   - `docs/milestones/m<N>.md`: what was built, the Gate 3 result for each acceptance criterion (commands and results), the slice PRs, demo steps, known limits, and anything moved to a later milestone;
-  - the milestone status set to `approved` in CLAUDE.md and `specs/README.md`, with the last slice's tracker row set to `merged`. It only becomes true when the owner merges this PR.
+  - the milestone status set to `approved` in CLAUDE.md and `specs/README.md`, the spec's `status` set to `done`, and the last slice's tracker row set to `merged`. It only becomes true when the owner merges this PR.
 - Open the PR **"M<N> docs and approval"**. Its body has the full acceptance criteria table and any UNVERIFIED items for the user to check by hand.
 - Remind the user to record the 30-second demo clip for the README.
 
@@ -285,7 +284,7 @@ The bundle already contains it, so it isn't rebuilt. It is listed here so the ex
 data/             Overture snapshot (toronto.jsonl.gz)
 db/init/          SQL run on first db start
 services/<svc>/   one folder per container: api, ingest, web (+ realtime, agent, osrm later)
-specs/            README.md index + one spec per milestone: m<N>-<name>.md (merged before any slice starts)
+specs/            README.md index, _template/spec.md, and one folder per spec: <id>/spec.md (merged before any slice starts)
 docs/milestones/  one record per finished milestone: m<N>.md
 docs/decisions.md decision log
 ```

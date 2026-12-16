@@ -1,6 +1,6 @@
 # Specs
 
-There is one spec per milestone. A spec is merged before any of its slices are built. Each spec ends with a **Build tracker** table showing every slice and its PR. The rules are in [CLAUDE.md](../CLAUDE.md). Every spec follows [TEMPLATE.md](TEMPLATE.md).
+There is one spec per milestone. A spec is merged before any of its slices are built. Each spec ends with a **Build tracker** table showing every slice and its PR. The rules are in [CLAUDE.md](../CLAUDE.md). Each spec lives in its own folder as `<id>/spec.md`, copied from [_template/spec.md](_template/spec.md).
 
 | Milestone | Spec | Status | Spec PR | Slices merged |
 |---|---|---|---|---|
@@ -11,4 +11,4 @@ There is one spec per milestone. A spec is merged before any of its slices are b
 | M5 Observability, CI and deploy | not written yet | not started | | |
 | M6 Agent eval, polish and story | not written yet | not started | | |
 
-The statuses are `not started`, `building` and `approved`. A slice's status is `not started`, `in review` (its PR is open) or `merged`.
+The milestone statuses are `not started`, `building` and `approved`. A spec's own status (in its front matter) is `draft`, `read` (set by the owner), `in-progress` or `done`. A slice's status is `not started`, `in review` (its PR is open) or `merged`.
