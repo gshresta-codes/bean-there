@@ -10,67 +10,92 @@ Each milestone gets its own chat session. The user opens it with **"Milestone N"
 
 When you see that:
 1. Find `## M<N>` under **Milestones** below. That section defines the work: its goal, scope, fixed interfaces, acceptance criteria and what is out of scope.
-2. Run the gates below in order. **Never skip a gate, and never start the next gate without the approval it asks for.**
+   - If the **Milestone status** table links a merged spec for it, read that spec too. A merged spec is part of this contract: the milestone section sets the limits, and the spec holds the detail and the slices. If they disagree, the milestone section wins, so stop and ask.
+2. Run the gates below in order. **Never skip a gate, and never start the next gate until the gate before it is closed.**
 3. Work on one milestone only. If the user asks for something that belongs to another milestone, or to none, say so and ask before doing it.
 
-If the session opens with anything else (a bug, a question, a small fix), just do it, following the Guardrails. Don't run the milestone gates.
+If the session opens with anything else (a bug, a question, a small fix), do it on its own branch with a PR for the owner to merge, following the Guardrails. Don't run the milestone gates.
+
+### Merging: only the owner merges
+Every change reaches `main` through a pull request that **the repo owner (gshresta-codes) merges**. Claude never merges, in any way.
+- **Claude may:** create its own `m<N>-…` branches, commit to them, push them, open PRs from them, and push fixes to its own open PRs.
+- **Claude never:** merges a PR (`gh pr merge`, including `--auto`), runs `git merge` into `main`, pushes to `main`, force-pushes, approves a PR, or changes branch protection or repo settings.
+- **"Merged" means the PR's state is `MERGED`.** Check it with `gh pr view <number> --json state,mergedAt`. The user saying "approved" or "looks good" in chat is **not** a merge. If they say it but the PR is still open, remind them to merge it on GitHub, and wait.
+- After each merge, update local `main` with `git switch main && git pull --ff-only`, and start the next branch from there.
+- `.claude/settings.json` denies the merge and push-to-main commands, so they are blocked even by mistake. Never edit or work around those rules.
+
+### Specs live in `specs/`
+Every milestone has one spec file in the top-level `specs/` folder. It's the one place to see what is planned and how far the build has got.
+- `specs/README.md` is the index. It has one row per milestone with the spec file, the milestone status, the spec PR and the slice progress, for example `3/7 merged`.
+- `specs/m<N>-<short-name>.md` is a milestone's spec. It starts with a header (milestone, status, spec PR) and ends with a **Build tracker** table, with one row per slice: the number, the title, the status (`not started`, `in review`, `merged`) and the PR link.
+- Specs go in `specs/`, never `docs/specs/`. That holds even when spec-worker defaults to `docs/specs/`, so tell it the path.
+- The spec and its tracker change only through PRs. Each slice PR updates its own tracker row. Rows are set to `merged` in the next PR, because the merge happens after a PR is opened.
 
 ### Gate 0: Preflight (no code yet)
 - Check **Milestone status**. Every earlier milestone must be `approved`. If one isn't, stop and tell the user.
+- There must be no open PR left over from an earlier milestone (`gh pr list`). If there is, stop and ask.
 - `git status` must be clean and on `main`, up to date with `origin/main`. If it isn't, stop and ask.
-- Create the branch `m<N>-<short-name>`, for example `m2-live-voting`.
 - `docker compose up --build` from the current main must come up healthy. That is the baseline. If it fails, report it before changing anything.
-- Set this milestone's status to `in progress`.
 
-### Gate 1: Spec (needs the user's approval)
-- Use **spec-worker** to write `docs/specs/m<N>-<short-name>.md` from the milestone section below.
+### Gate 1: Spec PR (closes only when the owner merges it)
+- Create the branch `m<N>-spec` from `main`.
+- Use **spec-worker** to write `specs/m<N>-<short-name>.md` from the milestone section below.
   - Copy the scope, fixed interfaces and acceptance criteria **as they are**. The spec may add detail or extra criteria. It must not drop, weaken or rename any of them.
-  - Split the work into slices, ordered so the app still runs after each one. Each slice has its own acceptance check, and a slice should fit in about half a day of work.
-  - Name the tests that prove each acceptance criterion.
+  - Split the work into numbered slices, ordered so the app still runs after each one. Each slice has its own acceptance criteria, the files it touches and the tests that prove it. A slice should fit in about half a day of work.
+  - Name the tests that prove each milestone acceptance criterion.
   - List open questions, each with a recommended default.
-- Show the user the slice list and the open questions, then **stop and wait for approval**. Change the spec if they ask. Write no code before they approve.
+  - End it with the **Build tracker** table, with every slice set to `not started`.
+- In the same branch:
+  - set this milestone's status to `building` in the CLAUDE.md status table, and link its spec there;
+  - add or update the milestone's row in `specs/README.md`.
+- Show the user the slice list and the open questions in chat. Change the spec if they ask.
+- Commit, push and open the PR **"M<N> spec: <name>"**. Its body lists the slices and the open questions. Then **stop**.
+- **Write no application code and create no slice branch until this PR is `MERGED`.** If the owner asks for changes, make them on `m<N>-spec` and push again.
 
-### Gate 2: Build, one slice at a time
+### Gate 2: Slice PRs (one at a time, each merged by the owner)
 For each slice, in order:
-1. Use **slice-worker** to build that one slice, with tests.
-2. Use **verify-worker** to check it. If the verdict is FAIL, give its issues to slice-worker and verify again. After 2 failed attempts at the same slice, stop and ask the user.
-3. Once it passes, make a local commit on the milestone branch: `M<N> slice <k>: <title>`.
-4. Tell the user in one or two lines which slice is done and how it was verified, then move to the next slice.
+1. Check that the previous PR (the spec, or slice k-1) is `MERGED`. Then run `git switch main && git pull --ff-only`, and check that the merged spec on `main` is the one you are building from.
+2. Create the branch `m<N>-s<k>-<short-name>` from `main`. Never branch from an unmerged slice.
+3. Use **slice-worker** to build that one slice, with its tests.
+4. Use **verify-worker** to check it against the slice's acceptance criteria. If the verdict is FAIL, give its issues to slice-worker and verify again. After 2 failed attempts at the same slice, stop and ask the user. A slice is pushed only after a PASS.
+5. Docs for the slice go in the same PR: mark the slice ✅ in the spec, set its Build tracker row to `in review` with the PR link, set the previous slice's row to `merged`, update the progress in `specs/README.md`, update `.env.example` for any new variable, add a line to `docs/decisions.md` for any real choice, and add to the README anything the slice changes about running the app.
+6. Commit as `M<N> slice <k>: <title>`, push, and open the PR **"M<N> slice <k>: <title>"**. Its body has the slice's acceptance criteria table (PASS, FAIL or UNVERIFIED, with the command and result for each), the tests added, and anything noticed but left alone.
+7. **Stop and wait for the owner to merge it.** If they ask for changes, fix them on the same branch, verify again, and push. The next slice starts only after this PR is `MERGED`.
 
-### Gate 3: Verify the whole milestone
-- Use **verify-worker** on the whole milestone, against every acceptance criterion in the spec. It must also check:
+### Gate 3: Verify the whole milestone (on `main`, after every slice is merged)
+- Use **verify-worker** on `main`, against every acceptance criterion in the spec. It must also check:
   - `docker compose up --build` from a fresh clone (`git clone` into a temp folder), with every service healthy;
   - the tests for every service, not only the ones you changed;
   - the app with `COHERE_ENABLED=false` still works (from M3 on);
   - nothing from an earlier milestone broke.
 - Any acceptance criterion it can't check (because it needs a real Cohere key, a phone or a browser) is marked **UNVERIFIED** and given to the user to check by hand. It never counts as a pass.
+- If anything fails, fix it as an extra slice (`m<N>-s<k>-fix-…`) going through Gate 2, then run Gate 3 again.
 
-### Gate 4: Docs (required before approval)
-- `README.md`: what the milestone added, how to run it, new services, ports and env vars.
-- `docs/milestones/m<N>.md`: what was built, how each acceptance criterion was verified (commands and results), demo steps, known limits, and anything moved to a later milestone.
-- `docs/decisions.md`: one line for each real choice, such as "X instead of Y, because Z". Create the file if it doesn't exist.
-- `.env.example`: every new variable, with a safe default or a comment.
-- Mark the spec's slices ✅, and set this milestone's status to `awaiting approval`.
+### Gate 4: Milestone docs PR (required before approval)
+- Create the branch `m<N>-docs` from `main`, with:
+  - `README.md`: what the milestone added, how to run it, new services, ports and env vars;
+  - `docs/milestones/m<N>.md`: what was built, the Gate 3 result for each acceptance criterion (commands and results), the slice PRs, demo steps, known limits, and anything moved to a later milestone;
+  - the milestone status set to `approved` in CLAUDE.md and `specs/README.md`, with the last slice's tracker row set to `merged`. It only becomes true when the owner merges this PR.
+- Open the PR **"M<N> docs and approval"**. Its body has the full acceptance criteria table and any UNVERIFIED items for the user to check by hand.
 - Remind the user to record the 30-second demo clip for the README.
 
-### Gate 5: Approval
-- Give the user a summary: the acceptance criteria table (PASS, FAIL or UNVERIFIED), the slice commits, the docs you changed, and any open items.
-- **Wait for an explicit approval.** Then set the status to `approved` and commit that.
-- Only push, open a PR or merge when the user asks. Ask which they want.
-- Use **deploy-worker** only in M5, and only after the user approves. It asks again before touching any remote environment.
+### Gate 5: Approval = the owner merges the docs PR
+- **Stop and wait.** The milestone is approved only when the "M<N> docs and approval" PR is `MERGED`. Claude never merges it.
+- Once it's merged, pull `main`, confirm the status table says `approved`, and tell the user the milestone is closed. Then delete your merged local branches.
+- Use **deploy-worker** only in M5, from a merged `main`, after the owner approves. It asks again before touching any remote environment.
 
 ## Milestone status
 
-| Milestone | Status |
-|---|---|
-| M1 Filterable café map | approved (built before this file existed; no spec) |
-| M2 Crawls, invites and live voting | not started |
-| M3 Cohere Embed and Rerank | not started |
-| M4 Planner agent and walking routes | not started |
-| M5 Observability, CI and deploy | not started |
-| M6 Agent eval, polish and story | not started |
+| Milestone | Status | Spec |
+|---|---|---|
+| M1 Filterable café map | approved | none (built before this file existed) |
+| M2 Crawls, invites and live voting | not started | |
+| M3 Cohere Embed and Rerank | not started | |
+| M4 Planner agent and walking routes | not started | |
+| M5 Observability, CI and deploy | not started | |
+| M6 Agent eval, polish and story | not started | |
 
-The statuses are: `not started`, `in progress`, `awaiting approval` and `approved`. Only Gate 0, Gate 4 and Gate 5 change them.
+The statuses are `not started`, `building` and `approved`. They change only through PRs: the spec PR sets `building`, and the docs PR sets `approved`. While a PR is open, its state on GitHub is what counts.
 
 ## Milestones
 
@@ -241,7 +266,8 @@ The bundle already contains it, so it isn't rebuilt. It is listed here so the ex
 - Commit `.env`, keys or tokens, or print them in logs.
 - Call the real Cohere API in unit tests. Only `@pytest.mark.live` tests may call it.
 - Delete, skip or weaken tests just to get a pass.
-- Push, open PRs, merge, force-push or rewrite history unless the user asks.
+- Merge any PR, push to `main`, force-push, rewrite pushed history, approve PRs, or change branch protection, repo settings or `.claude/settings.json`. Only the owner merges.
+- Start a slice before the spec PR is merged, or start the next slice before the previous slice's PR is merged.
 - Deploy, push images or touch any remote environment without the user saying yes at that moment.
 
 ## Layout
@@ -249,7 +275,7 @@ The bundle already contains it, so it isn't rebuilt. It is listed here so the ex
 data/             Overture snapshot (toronto.jsonl.gz)
 db/init/          SQL run on first db start
 services/<svc>/   one folder per container: api, ingest, web (+ realtime, agent, osrm later)
-docs/specs/       one spec per milestone: m<N>-<name>.md
+specs/            README.md index + one spec per milestone: m<N>-<name>.md (merged before any slice starts)
 docs/milestones/  one record per finished milestone: m<N>.md
 docs/decisions.md decision log
 ```
