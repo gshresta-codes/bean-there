@@ -10,7 +10,7 @@ Each milestone gets its own chat session. The user opens it with **"Milestone N"
 
 When you see that:
 1. Find `## M<N>` under **Milestones** below. That section defines the work: its goal, scope, fixed interfaces, acceptance criteria and what is out of scope.
-   - If the **Milestone status** table links a merged spec for it, read that spec too. A merged spec is part of this contract: the milestone section sets the limits, and the spec holds the detail and the slices. If they disagree, the milestone section wins, so stop and ask.
+   - If the **Milestone status** table links a merged spec for it, read that spec too. **Once merged, the spec is the source of truth for that milestone's build.** The milestone section below is only the brief the spec was written from. The owner may change, fix or adapt the spec through PRs, and the merged version wins over the brief. If the spec ever conflicts with the Guardrails, stop and ask.
 2. Run the gates below in order. **Never skip a gate, and never start the next gate until the gate before it is closed.**
 3. Work on one milestone only. If the user asks for something that belongs to another milestone, or to none, say so and ask before doing it.
 
@@ -24,20 +24,22 @@ Every change reaches `main` through a pull request that **the repo owner (gshres
 - After each merge, update local `main` with `git switch main && git pull --ff-only`, and start the next branch from there.
 - `.claude/settings.json` denies the merge and push-to-main commands, so they are blocked even by mistake. Never edit or work around those rules.
 
-### Specs live in `specs/`
-Every milestone has one spec file in the top-level `specs/` folder. It's the one place to see what is planned and how far the build has got.
-- `specs/README.md` is the index. It has one row per milestone with the spec file, the milestone status, the spec PR and the slice progress, for example `3/7 merged`.
-- `specs/m<N>-<short-name>.md` is a milestone's spec. **It follows `specs/TEMPLATE.md` exactly**, in this order:
-  1. **Problem statement:** what users can't do today, who has the problem, and what "solved" looks like.
-  2. **What changes in the repo:** what's new, what changes, what stays the same, and what's out of scope.
-  3. **Context:** a table of the files changed (each with its slice), the interfaces and design, and the constraints and assumptions.
-  4. **Slices:** for each slice, what it does, why it exists and why it's at that point in the order, its files, its acceptance criteria (`S<k>-AC<n>`) and how each is verified.
-  5. **Acceptance criteria:** the milestone criteria copied word for word from this file (`M-AC<n>`), and every slice criterion. Each one says what it means in practice, what proves it, and which slice delivers it.
-  6. **Open questions:** each with a recommended default, an alternative, what it affects, and whether the owner has to decide.
-
-  The spec ends with the **Build tracker**: one row per slice, with the number, the title, the status (`not started`, `in review`, `merged`) and the PR link.
+### Specs live in `specs/`, and they are written for people
+CLAUDE.md is Claude's context. **Specs are for people:** the owner and anyone else who reads, reviews, changes, fixes or adapts the build. Every milestone has one spec in the top-level `specs/` folder, and it's the one place to understand what is being built and to track how far it has got.
+- **A spec stands on its own.** Everything someone needs to know about the build is in it, in plain language. It never sends the reader to CLAUDE.md, and never uses a label (an ID like `R7`, or a test name) in place of an explanation. Every section starts with a plain explanation, technical terms are explained the first time they appear, and the detail comes after.
+- **It follows `specs/TEMPLATE.md`**, which has the sections, the table columns and the writing rules. In short:
+  - **Build at a glance:** every slice in one table, with what it adds in plain words, what you can do or see afterwards, the milestone criteria it helps meet, and its status.
+  - **1. Problem statement:** what users can't do today, who has the problem, why it matters, and what "solved" looks like.
+  - **2. What changes in the repo:** what's new, what changes, what stays the same, and what's out of scope, each explained.
+  - **3. Context:** the files changed (each with its slice), how it works (a plain walkthrough first, then the interfaces), and the constraints and assumptions.
+  - **4. Slices:** for each slice, what it adds in plain words, why it exists and why it comes now, what you can do or see afterwards, what gets built, its files, and its criteria. Each criterion is written in plain words, with "how we check it".
+  - **5. Acceptance criteria:** the milestone criteria written out in full, and every slice criterion. Each one says what it means in plain words, how it's checked, and which slice delivers it.
+  - **6. Open questions:** each in plain words, with the recommended default, an alternative, what it affects, and whether the owner must decide.
+  - **Build tracker:** one row per slice, with its status (`not started`, `in review`, `merged`) and PR link.
+- `specs/README.md` is the index. It has one row per milestone with the spec file, the status, the spec PR and the slice progress, for example `3/7 merged`.
 - Specs go in `specs/`, never `docs/specs/`. That holds even when spec-worker defaults to `docs/specs/`, so tell it the path.
-- The spec and its tracker change only through PRs. Each slice PR updates its own tracker row. Rows are set to `merged` in the next PR, because the merge happens after a PR is opened.
+- A spec and its tracker change only through PRs. Each slice PR updates the slice's row in "Build at a glance" and in the Build tracker. Rows are set to `merged` in the next PR, because the merge happens after a PR is opened.
+- If a slice has to differ from its merged spec, for example because the design doesn't work, stop. Update the spec in that slice's PR and say why in the PR description, so that the spec always matches what was built.
 
 ### Gate 0: Preflight (no code yet)
 - Check **Milestone status**. Every earlier milestone must be `approved`. If one isn't, stop and tell the user.
@@ -48,7 +50,7 @@ Every milestone has one spec file in the top-level `specs/` folder. It's the one
 ### Gate 1: Spec PR (closes only when the owner merges it)
 - Create the branch `m<N>-spec` from `main`.
 - Use **spec-worker** to write `specs/m<N>-<short-name>.md` from the milestone section below, following `specs/TEMPLATE.md`. Give it both paths.
-  - Copy the scope, fixed interfaces and acceptance criteria **as they are**. The spec may add detail or extra criteria. It must not drop, weaken or rename any of them.
+  - Include all of the brief's scope, fixed interfaces and acceptance criteria, written out in full and explained in plain words. The spec may add detail or extra criteria. If it drops, weakens or changes anything from the brief, that must be an open question marked for the owner's decision.
   - Split the work into numbered slices, ordered so the app still runs after each one. A slice should fit in about half a day of work.
   - Every milestone criterion must be delivered by at least one slice, and the tests that prove it must be named.
   - List open questions, each with a recommended default.

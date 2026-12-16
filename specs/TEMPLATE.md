@@ -1,72 +1,90 @@
 # M<N>: <milestone name>
 
 - **Milestone:** M<N>, <name>
-- **Status:** building, once this spec PR is merged
+- **Status:** not started, building or approved
 - **Spec PR:** #<number>
-- **Slices:** <count>. See the Build tracker at the end.
+- **Slices:** <count>. See "Build at a glance" below and the Build tracker at the end.
 
-Every spec uses these sections, in this order. The CLAUDE.md milestone section is the contract. This spec adds detail and must never contradict it. If the two disagree, CLAUDE.md wins.
+> **How to write a spec.** A spec is written for people: the owner, a reviewer, or anyone reading the repo. They should be able to read it, change it, fix it or adapt it without opening CLAUDE.md or the code. So:
+> - Start every section with a short plain-language explanation, so someone who skips the detail still understands it.
+> - Explain every term the first time it's used (for example "a WebSocket is a connection the page keeps open so the server can push updates").
+> - Never answer with "see CLAUDE.md" or "see R7". Write the content here. Technical detail (test names, schemas, commands) comes after the plain explanation, never instead of it.
+> - Use short sentences and plain words.
+> Delete this box when you write a real spec.
+
+## Build at a glance
+One table that shows the whole build. A reader should understand the plan from this table alone.
+
+| # | Slice | In plain words, what it adds | What you can do or see afterwards | Milestone criteria it helps meet | Status |
+|---|---|---|---|---|---|
 
 ## 1. Problem statement
-What can't a user do today, and why does that matter for the app and the demo? Write it in plain words, in 3 to 6 sentences. Say who has the problem (the host, a guest, the group, an interviewer watching the demo) and what "solved" looks like.
+In plain words, 3 to 6 sentences:
+- what a user can't do today;
+- who has the problem (the host, a guest, the group, someone watching the demo);
+- why it matters;
+- what "solved" looks like, from the user's side.
 
 ## 2. What changes in the repo
-A short summary of what the milestone adds or changes, so a reader knows the shape of the work before reading the detail.
-- **New:** services, containers, tables, endpoints, pages and dependencies.
-- **Changed:** existing files and behaviour.
-- **Stays the same:** the interfaces from earlier milestones that must not change.
-- **Out of scope:** copied from CLAUDE.md, plus what follows from it.
+Start with 2 or 3 sentences describing the change as a whole, in plain words. Then list:
+- **New:** services, containers, tables, endpoints, pages and dependencies. Give each a one-line plain explanation of what it's for.
+- **Changed:** existing files and behaviour, and what changes in each.
+- **Stays the same:** what earlier milestones built that must keep working unchanged, and why that matters.
+- **Out of scope:** what this milestone deliberately doesn't do, and where that work happens instead.
 
 ## 3. Context
-Everything a builder needs to know before touching code.
+Start with a short paragraph: what a builder or reviewer needs to know before reading the detail.
 
 ### 3.1 Files changed
-| File | New or changed | What changes | Slice |
+| File | New or changed | What changes, in plain words | Slice |
 |---|---|---|---|
 
-### 3.2 Interfaces and design
-The schema, endpoints (request, response and errors), events, tokens, UI states, and anything else other code will depend on. A design choice gives its reason in one line.
+### 3.2 How it works (interfaces and design)
+First, explain how the pieces fit together in plain words: what happens, step by step, when a user does the main thing this milestone adds. Then give the detail other code depends on: schema, endpoints (request, response, errors), events, tokens and UI states. Give each design choice a one-line reason.
 
 ### 3.3 Constraints and assumptions
-- The stack, guardrails and AI rules from CLAUDE.md that apply here.
-- New env vars and dependencies (each needs an open question if it isn't in the fixed stack).
-- How tests reach real services (PostGIS, Redis, and so on).
-- What this milestone assumes about earlier milestones.
+In plain words:
+- the rules this milestone must follow (stack, security, testing);
+- new settings (env vars) and dependencies, and why each is needed;
+- how the tests reach real services;
+- what this milestone assumes about earlier milestones.
 
 ## 4. Slices
-Slices are built in order, each as its own PR merged by the owner. The app must still start with `docker compose up --build` after every slice.
+Start with a short paragraph explaining what a slice is (a small piece of the build, done as its own PR that the owner merges before the next starts) and why the slices are in this order.
 
 ### Slice <k>: <title>
-- **What it does:** what this slice adds, in 2 to 4 sentences.
-- **Why:** why the slice exists, and why it comes at this point in the order (what it unblocks, what it depends on).
-- **Files:** the files it touches (they must match 3.1).
-- **Acceptance criteria:**
-  - **S<k>-AC1:** <criterion, stated so it can be checked>
+- **In plain words:** 2 or 3 sentences anyone can follow, about what this slice adds.
+- **Why this slice, and why now:** why it's needed, and what it unblocks or depends on.
+- **What you can do or see afterwards:** the visible result, for example "you can create a crawl with curl and see it in the database", or "nothing visible yet; the api can now sign tokens".
+- **What gets built:** the technical detail of the work.
+- **Files:** the files it touches. They must match 3.1.
+- **Done when (acceptance criteria):**
+  - **S<k>-AC1, <short name>:** <the criterion in plain words>. *How we check it:* <a plain description, then the test name or command>.
   - ...
-- **How it's verified:** the tests (file and test name) and commands that prove each criterion.
 
 ## 5. Acceptance criteria
-Every criterion in one place, so you can see which slice delivers what.
+Start with a short explanation. Acceptance criteria are the checks that decide whether the work is done. The milestone criteria are the big promises. The slice criteria are the smaller checks that add up to them.
 
-### 5.1 Milestone criteria (copied word for word from CLAUDE.md)
-| ID | Criterion | What it means in practice | Proven by | Slice |
+### 5.1 Milestone criteria
+| ID | Criterion | What it means, in plain words | How we check it | Delivered by slices |
 |---|---|---|---|---|
-| M-AC1 | ... | ... | test or check | S<k> |
+
+Write each criterion in full here. Mark any that can only be checked by hand (in a browser, on a phone, or with a real Cohere key) as **manual**, and say who checks it.
 
 ### 5.2 Slice criteria
-| ID | Criterion | What it means in practice | Proven by |
-|---|---|---|---|
-| S1-AC1 | ... | ... | ... |
+| ID | Slice | Criterion | What it means, in plain words | How we check it |
+|---|---|---|---|---|
 
-Every milestone criterion must be delivered by at least one slice. Mark a criterion that can only be checked by hand (a browser, a phone or a real Cohere key) as **manual**.
+Every milestone criterion must be delivered by at least one slice.
 
 ## 6. Open questions
-Each question has a recommended default, which is used unless the owner says otherwise on the spec PR.
-| ID | Question | Recommended default | Alternative | What it affects (slice, dependency or interface) | Needs the owner's decision? |
+Start with one sentence: these are the decisions still open, and the recommended default is used unless the owner says otherwise on the spec PR.
+
+| ID | Question, in plain words | Recommended default | Alternative | What it affects | Owner must decide? |
 |---|---|---|---|---|---|
 
 ## Build tracker
-Each slice PR updates its own row. Rows are set to `merged` in the next PR. A slice starts only after the previous row is `merged`.
+Each slice PR updates its own row. Rows are set to `merged` in the next PR. A slice starts only after the row above it is `merged`.
 
 | # | Slice | Status | PR |
 |---|---|---|---|
