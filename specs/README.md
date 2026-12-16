@@ -1,6 +1,6 @@
 # Specs
 
-There is one spec per milestone. A spec is merged before any of its slices are built. Each spec ends with a **Build tracker** table showing every slice and its PR. The rules are in [CLAUDE.md](../CLAUDE.md).
+There is one spec per milestone. A spec is merged before any of its slices are built. Each spec ends with a **Build tracker** table showing every slice and its PR. The rules are in [CLAUDE.md](../CLAUDE.md). Every spec follows [TEMPLATE.md](TEMPLATE.md).
 
 | Milestone | Spec | Status | Spec PR | Slices merged |
 |---|---|---|---|---|

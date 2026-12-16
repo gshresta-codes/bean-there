@@ -27,7 +27,15 @@ Every change reaches `main` through a pull request that **the repo owner (gshres
 ### Specs live in `specs/`
 Every milestone has one spec file in the top-level `specs/` folder. It's the one place to see what is planned and how far the build has got.
 - `specs/README.md` is the index. It has one row per milestone with the spec file, the milestone status, the spec PR and the slice progress, for example `3/7 merged`.
-- `specs/m<N>-<short-name>.md` is a milestone's spec. It starts with a header (milestone, status, spec PR) and ends with a **Build tracker** table, with one row per slice: the number, the title, the status (`not started`, `in review`, `merged`) and the PR link.
+- `specs/m<N>-<short-name>.md` is a milestone's spec. **It follows `specs/TEMPLATE.md` exactly**, in this order:
+  1. **Problem statement:** what users can't do today, who has the problem, and what "solved" looks like.
+  2. **What changes in the repo:** what's new, what changes, what stays the same, and what's out of scope.
+  3. **Context:** a table of the files changed (each with its slice), the interfaces and design, and the constraints and assumptions.
+  4. **Slices:** for each slice, what it does, why it exists and why it's at that point in the order, its files, its acceptance criteria (`S<k>-AC<n>`) and how each is verified.
+  5. **Acceptance criteria:** the milestone criteria copied word for word from this file (`M-AC<n>`), and every slice criterion. Each one says what it means in practice, what proves it, and which slice delivers it.
+  6. **Open questions:** each with a recommended default, an alternative, what it affects, and whether the owner has to decide.
+
+  The spec ends with the **Build tracker**: one row per slice, with the number, the title, the status (`not started`, `in review`, `merged`) and the PR link.
 - Specs go in `specs/`, never `docs/specs/`. That holds even when spec-worker defaults to `docs/specs/`, so tell it the path.
 - The spec and its tracker change only through PRs. Each slice PR updates its own tracker row. Rows are set to `merged` in the next PR, because the merge happens after a PR is opened.
 
@@ -39,10 +47,10 @@ Every milestone has one spec file in the top-level `specs/` folder. It's the one
 
 ### Gate 1: Spec PR (closes only when the owner merges it)
 - Create the branch `m<N>-spec` from `main`.
-- Use **spec-worker** to write `specs/m<N>-<short-name>.md` from the milestone section below.
+- Use **spec-worker** to write `specs/m<N>-<short-name>.md` from the milestone section below, following `specs/TEMPLATE.md`. Give it both paths.
   - Copy the scope, fixed interfaces and acceptance criteria **as they are**. The spec may add detail or extra criteria. It must not drop, weaken or rename any of them.
-  - Split the work into numbered slices, ordered so the app still runs after each one. Each slice has its own acceptance criteria, the files it touches and the tests that prove it. A slice should fit in about half a day of work.
-  - Name the tests that prove each milestone acceptance criterion.
+  - Split the work into numbered slices, ordered so the app still runs after each one. A slice should fit in about half a day of work.
+  - Every milestone criterion must be delivered by at least one slice, and the tests that prove it must be named.
   - List open questions, each with a recommended default.
   - End it with the **Build tracker** table, with every slice set to `not started`.
 - In the same branch:
